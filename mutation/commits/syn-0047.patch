@@ -1,0 +1,35 @@
+diff --git a/financial-lab-account.Business/Services/Cpf.cs b/financial-lab-account.Business/Services/Cpf.cs
+index 7759005..9b9ae29 100644
+--- a/financial-lab-account.Business/Services/Cpf.cs
++++ b/financial-lab-account.Business/Services/Cpf.cs
+@@ -4,7 +4,7 @@ public static class Cpf
+ {
+     public static bool IsValid(string? value)
+     {
+-        if (value is not { Length: 11 } || !value.All(char.IsAsciiDigit) || value.Distinct().Count() == 1)
++        if (value is not { Length: 11 } || !value.All(char.IsAsciiDigit))
+             return false;
+ 
+         var digits = value.Select(c => c - '0').ToArray();
+@@ -15,7 +15,7 @@ public static class Cpf
+     {
+         var sum = 0;
+         for (var i = 0; i < length; i++)
+-            sum += digits[i] * (length + 1 - i);
++            sum += digits[i] * (length - i);
+ 
+         var rest = sum * 10 % 11;
+         return rest == 10 ? 0 : rest;
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..662fe64 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -49,7 +49,7 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         var items = await repository.ListEntriesAsync(query, ct);
+ 
+         return new Statement(accountId, start, end, entryType, pageNumber, size, totals.Count,
+-            (totals.Count + size - 1) / size, opening, closing, totals.Credits, totals.Debits, items);
++            (totals.Count + size - 1) / size, closing, opening, totals.Credits, totals.Debits, items);
+     }
+ 
+     private static DateOnly? ParseDate(string? value)

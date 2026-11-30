@@ -1,0 +1,25 @@
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..803a651 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -45,7 +45,7 @@ public class WebhookDispatcher(
+             if (analysis.Delivery == DeliveryMode.Drop)
+             {
+                 analysis.CompleteWebhook(WebhookStatus.Skipped);
+-                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook descartado.",
++                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook não enviado (Drop).",
+                     analysis.Id, analysis.Request.TransactionId, analysis.Status);
+                 return;
+             }
+diff --git a/financial-lab-transfer.Business/Models/Transfer.cs b/financial-lab-transfer.Business/Models/Transfer.cs
+index 7698349..24e459c 100644
+--- a/financial-lab-transfer.Business/Models/Transfer.cs
++++ b/financial-lab-transfer.Business/Models/Transfer.cs
+@@ -99,7 +99,6 @@ public class Transfer : Entity
+         if (!Move(TransferStatus.Crediting, TransferStatus.Refunding, reason))
+             return false;
+ 
+-        RefundEndToEndId = EndToEndIds.NewRefund();
+         return true;
+     }
+ 

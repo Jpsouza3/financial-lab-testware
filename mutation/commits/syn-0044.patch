@@ -1,0 +1,31 @@
+diff --git a/financial-lab-antifraud.Api/Rules/RuleValidator.cs b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+index cb94ced..daf3b05 100644
+--- a/financial-lab-antifraud.Api/Rules/RuleValidator.cs
++++ b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+@@ -49,7 +49,7 @@ public static class RuleValidator
+             Add("minAmount", "O valor mínimo não pode ser negativo.");
+         if (rule.MaxAmount < 0)
+             Add("maxAmount", "O valor máximo não pode ser negativo.");
+-        if (rule.MinAmount > rule.MaxAmount)
++        if (rule.MinAmount >= rule.MaxAmount)
+             Add("minAmount", "O valor mínimo deve ser menor ou igual ao máximo.");
+         if (rule.DelayMs is < 0 or > MaxDelayMs)
+             Add("delayMs", $"O atraso deve estar entre 0 e {MaxDelayMs} ms.");
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..a0d27fd 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -50,11 +50,11 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+     {
+         var now = UtcClock.Now;
+-        var stale = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
++        var staleTransfers = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
+             ct);
+         var reconciled = 0;
+ 
+-        foreach (var transfer in stale)
++        foreach (var transfer in staleTransfers)
+         {
+             var decision = await antifraud.FindDecisionAsync(transfer.EndToEndId, ct);
+             try

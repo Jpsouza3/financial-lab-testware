@@ -1,0 +1,23 @@
+{
+  "id": "syn-0058",
+  "seq": 58,
+  "seed": 3017,
+  "recipe": "config-change",
+  "commit_kind": "config",
+  "catalog_ids": [
+    "K-02b",
+    "K-01b"
+  ],
+  "changed_files": [
+    "financial-lab-transfer.Api/appsettings.Development.json"
+  ],
+  "changed_services": [
+    "transfer"
+  ],
+  "files_changed_count": 1,
+  "lines_added": 2,
+  "lines_removed": 2,
+  "lines_changed": 4,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T11:43:37.230Z"
+}

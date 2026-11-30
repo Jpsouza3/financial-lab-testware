@@ -3,7 +3,7 @@
   "recipes": [
     {
       "id": "neutral-refactor",
-      "weight": 36,
+      "weight": 33,
       "neutral": [
         2,
         6
@@ -11,7 +11,7 @@
     },
     {
       "id": "single-break",
-      "weight": 22,
+      "weight": 28,
       "breaking": [
         1,
         1
@@ -23,7 +23,7 @@
     },
     {
       "id": "multi-break",
-      "weight": 9,
+      "weight": 7,
       "breaking": [
         2,
         3
@@ -104,21 +104,29 @@
   ],
   "defaultFileWeight": 1.5,
   "serviceWeights": {
-    "account": 0.8,
+    "account": 0.6,
     "transfer": 1.1,
     "antifraud": 1.1,
     "docs": 1
   },
   "itemWeights": {
+    "B-ACC-03": 0.3,
+    "B-ACC-11": 0.3,
     "B-FRL-02": 0.3,
+    "B-FRL-03": 0.3,
+    "B-FRL-04": 0.3,
     "B-FRL-05": 0.3,
     "B-HLD-06": 0.3,
     "B-OPN-01": 0.3,
     "B-RVL-01": 0.3,
+    "B-RVL-02": 0.3,
     "B-SIM-01": 0.3,
     "B-STM-02": 0.3,
     "B-STS-01": 0.3,
     "B-TRF-06": 0.3,
-    "B-TSV-02": 0.3
+    "B-TSV-02": 0.3,
+    "B-WHD-02": 0.3,
+    "B-WHD-03": 0.3,
+    "B-WHD-04": 0.3
   }
 }

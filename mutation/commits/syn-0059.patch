@@ -1,0 +1,13 @@
+diff --git a/financial-lab-antifraud.Api/Models/AnalysisModels.cs b/financial-lab-antifraud.Api/Models/AnalysisModels.cs
+index f36335e..8be6460 100644
+--- a/financial-lab-antifraud.Api/Models/AnalysisModels.cs
++++ b/financial-lab-antifraud.Api/Models/AnalysisModels.cs
+@@ -25,7 +25,7 @@ public record WebhookResponse(DeliveryMode Mode, WebhookStatus Status, IReadOnly
+ 
+ public record AnalysisResponse(Guid Id, string TransactionId, AnalysisStatus Status, string? Reason, string? RuleId,
+     decimal Amount, Guid SourceAccountId, Guid DestinationAccountId, string? Description, DateTime CreatedAt,
+-    DateTime? DecidedAt, WebhookResponse Webhook);
++    DateTime? DecidedAt, WebhookResponse Webhook, string Engine = "rules-v1");
+ 
+ public record WebhookPayload(Guid AnalysisId, string TransactionId, AnalysisStatus Decision, string? Reason,
+     string? RuleId, DateTime DecidedAt);

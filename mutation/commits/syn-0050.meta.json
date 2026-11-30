@@ -1,0 +1,24 @@
+{
+  "id": "syn-0050",
+  "seq": 50,
+  "seed": 3009,
+  "recipe": "multi-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-STM-05",
+    "B-ACC-07"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Models/Account.cs",
+    "financial-lab-account.Business/Services/StatementService.cs"
+  ],
+  "changed_services": [
+    "account"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 2,
+  "lines_removed": 2,
+  "lines_changed": 4,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T11:43:37.044Z"
+}

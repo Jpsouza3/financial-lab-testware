@@ -1,0 +1,55 @@
+diff --git a/financial-lab-account.Api/Workers/HoldExpirationWorker.cs b/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
+index 61187a8..9888598 100644
+--- a/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
++++ b/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
+@@ -21,7 +21,7 @@ public class HoldExpirationWorker(IServiceScopeFactory scopes, ILogger<HoldExpir
+                 var expired = await service.ExpireDueAsync(BatchSize, stoppingToken);
+ 
+                 if (expired > 0)
+-                    logger.LogInformation("Expiração de bloqueios: {Count} bloqueio(s) expirado(s).", expired);
++                    logger.LogInformation("Bloqueios expirados nesta execução: {Count}.", expired);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+             {
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..352a7fc 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -18,11 +18,11 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         string? pageSize, CancellationToken ct)
+     {
+         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+-        var parsedFrom = ParseDate(from);
++        var fromDate = ParseDate(from);
+         var parsedTo = ParseDate(to);
+ 
+         var end = parsedTo ?? today;
+-        var start = parsedFrom ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
++        var start = fromDate ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
+         if (end > today)
+             throw new DomainException("A data final não pode estar no futuro.");
+         if (start > end)
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..803a651 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -45,7 +45,7 @@ public class WebhookDispatcher(
+             if (analysis.Delivery == DeliveryMode.Drop)
+             {
+                 analysis.CompleteWebhook(WebhookStatus.Skipped);
+-                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook descartado.",
++                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook não enviado (Drop).",
+                     analysis.Id, analysis.Request.TransactionId, analysis.Status);
+                 return;
+             }
+diff --git a/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http b/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
+index 66a7727..40c0355 100644
+--- a/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
++++ b/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
+@@ -49,3 +49,6 @@ GET {{host}}/analyses?take=20
+ 
+ ### Limpar as análises em memória
+ DELETE {{host}}/analyses
++
++### Últimas 10 análises
++GET {{host}}/analyses?take=10

@@ -1,0 +1,25 @@
+{
+  "id": "syn-0047",
+  "seq": 47,
+  "seed": 3006,
+  "recipe": "multi-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-CPF-01",
+    "B-STM-05",
+    "B-CPF-02"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/Cpf.cs",
+    "financial-lab-account.Business/Services/StatementService.cs"
+  ],
+  "changed_services": [
+    "account"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 3,
+  "lines_removed": 3,
+  "lines_changed": 6,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T11:43:36.919Z"
+}

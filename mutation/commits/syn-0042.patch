@@ -1,0 +1,28 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..114f53d 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -25,8 +25,6 @@ public class Account : Entity
+     public LedgerEntry Credit(decimal amount, string endToEndId, string? description = null)
+     {
+         ValidateMovement(amount, endToEndId, description);
+-        if (Status == AccountStatus.Closed)
+-            throw new DomainException("Conta Closed: movimentação não permitida.");
+ 
+         Balance += amount;
+         Version++;
+diff --git a/financial-lab-transfer.Business/Models/Transfer.cs b/financial-lab-transfer.Business/Models/Transfer.cs
+index 7698349..635cef5 100644
+--- a/financial-lab-transfer.Business/Models/Transfer.cs
++++ b/financial-lab-transfer.Business/Models/Transfer.cs
+@@ -63,8 +63,8 @@ public class Transfer : Entity
+     public TransferLeg? LegOf(Guid accountId, string endToEndId)
+     {
+         if (endToEndId == EndToEndId)
+-            return accountId == SourceAccountId ? TransferLeg.Debit
+-                : accountId == DestinationAccountId ? TransferLeg.Credit
++            return accountId == SourceAccountId ? TransferLeg.Credit
++                : accountId == DestinationAccountId ? TransferLeg.Debit
+                 : null;
+ 
+         return endToEndId == RefundEndToEndId && accountId == SourceAccountId ? TransferLeg.Refund : null;

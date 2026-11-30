@@ -1,0 +1,29 @@
+{
+  "id": "syn-0054",
+  "seq": 54,
+  "seed": 3013,
+  "recipe": "neutral-refactor",
+  "commit_kind": "neutral",
+  "catalog_ids": [
+    "N-01a",
+    "N-05a",
+    "N-05d",
+    "N-06b"
+  ],
+  "changed_files": [
+    "financial-lab-account.Api/Workers/HoldExpirationWorker.cs",
+    "financial-lab-account.Business/Services/StatementService.cs",
+    "financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs",
+    "financial-lab-antifraud.Api/financial-lab-antifraud.Api.http"
+  ],
+  "changed_services": [
+    "account",
+    "antifraud"
+  ],
+  "files_changed_count": 4,
+  "lines_added": 7,
+  "lines_removed": 4,
+  "lines_changed": 11,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T11:43:37.135Z"
+}

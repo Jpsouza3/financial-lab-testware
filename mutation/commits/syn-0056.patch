@@ -1,0 +1,13 @@
+diff --git a/financial-lab-antifraud.Api/appsettings.json b/financial-lab-antifraud.Api/appsettings.json
+index 3b6d4f0..2667d07 100644
+--- a/financial-lab-antifraud.Api/appsettings.json
++++ b/financial-lab-antifraud.Api/appsettings.json
+@@ -4,7 +4,7 @@
+     "DefaultDelayMs": 300,
+     "AllowedCallbackHosts": [],
+     "Delivery": {
+-      "MaxAttempts": 5,
++      "MaxAttempts": 2,
+       "BaseBackoffMs": 200,
+       "TimeoutMs": 5000
+     },

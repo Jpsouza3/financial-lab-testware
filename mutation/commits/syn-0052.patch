@@ -1,0 +1,26 @@
+diff --git a/financial-lab-antifraud.Api/appsettings.json b/financial-lab-antifraud.Api/appsettings.json
+index 3b6d4f0..5ded7ef 100644
+--- a/financial-lab-antifraud.Api/appsettings.json
++++ b/financial-lab-antifraud.Api/appsettings.json
+@@ -5,7 +5,7 @@
+     "AllowedCallbackHosts": [],
+     "Delivery": {
+       "MaxAttempts": 5,
+-      "BaseBackoffMs": 200,
++      "BaseBackoffMs": 1000,
+       "TimeoutMs": 5000
+     },
+     "Rules": [
+diff --git a/financial-lab-transfer.Api/appsettings.Development.json b/financial-lab-transfer.Api/appsettings.Development.json
+index 8b4e3f2..570b4f3 100644
+--- a/financial-lab-transfer.Api/appsettings.Development.json
++++ b/financial-lab-transfer.Api/appsettings.Development.json
+@@ -22,7 +22,7 @@
+     "WebhookSecret": "financial-lab-webhook-secret",
+     "ReconcileIntervalSeconds": 5,
+     "StaleAfterSeconds": 10,
+-    "TimeoutSeconds": 60
++    "TimeoutSeconds": 180
+   },
+   "Logging": {
+     "LogLevel": {

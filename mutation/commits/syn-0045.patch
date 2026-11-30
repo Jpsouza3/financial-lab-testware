@@ -1,0 +1,39 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..f16e00e 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -38,8 +38,6 @@ public class Account : Entity
+         ValidateMovement(amount, endToEndId, description);
+         if (Status == AccountStatus.Closed)
+             throw new DomainException("Conta Closed: movimentação não permitida.");
+-        if (Status == AccountStatus.Blocked)
+-            throw new DomainException("Conta Blocked: débito não permitido.");
+         if (amount > AvailableBalance)
+             throw new DomainException("Saldo insuficiente.");
+ 
+diff --git a/financial-lab-antifraud.Api/Models/FraudRule.cs b/financial-lab-antifraud.Api/Models/FraudRule.cs
+index 17f4bb6..0d9079f 100644
+--- a/financial-lab-antifraud.Api/Models/FraudRule.cs
++++ b/financial-lab-antifraud.Api/Models/FraudRule.cs
+@@ -31,6 +31,7 @@ public class FraudRule
+     public int? DelayMs { get; set; }
+     public DeliveryMode Delivery { get; set; } = DeliveryMode.Normal;
+     public int SubmitFailures { get; set; }
++    public string? Owner { get; set; }
+ 
+     public bool Matches(AnalysisRequest request)
+         => Enabled
+diff --git a/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+new file mode 100644
+index 0000000..775d93d
+--- /dev/null
++++ b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+@@ -0,0 +1,8 @@
++namespace financial_lab_transfer.Business.Models;
++
++public static class TransferStatusExtensions
++{
++    public static bool IsTerminal(this TransferStatus status)
++        => status is TransferStatus.Completed or TransferStatus.Failed or TransferStatus.Refunded
++            or TransferStatus.RefundFailed or TransferStatus.FraudRejected;
++}

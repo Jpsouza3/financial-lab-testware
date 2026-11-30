@@ -1,0 +1,26 @@
+diff --git a/financial-lab-account.Business/Services/Cpf.cs b/financial-lab-account.Business/Services/Cpf.cs
+index 7759005..423cb05 100644
+--- a/financial-lab-account.Business/Services/Cpf.cs
++++ b/financial-lab-account.Business/Services/Cpf.cs
+@@ -2,6 +2,7 @@ namespace financial_lab_account.Business.Services;
+ 
+ public static class Cpf
+ {
++    /// <summary>Valida um CPF sem máscara.</summary>
+     public static bool IsValid(string? value)
+     {
+         if (value is not { Length: 11 } || !value.All(char.IsAsciiDigit) || value.Distinct().Count() == 1)
+diff --git a/financial-lab-transfer.Business/Models/Transfer.cs b/financial-lab-transfer.Business/Models/Transfer.cs
+index 7698349..c1e96d7 100644
+--- a/financial-lab-transfer.Business/Models/Transfer.cs
++++ b/financial-lab-transfer.Business/Models/Transfer.cs
+@@ -117,9 +117,6 @@ public class Transfer : Entity
+ 
+     private bool Move(TransferStatus from, TransferStatus to, string? failureReason = null)
+     {
+-        if (Status != from)
+-            return false;
+-
+         Status = to;
+         if (failureReason is not null)
+             FailureReason = failureReason.Length > FailureReasonMaxLength

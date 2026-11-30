@@ -4,7 +4,7 @@ Estado em 2026-11-18 (fim do lote 2). Plano de origem: `PLANO-selecao-preditiva-
 
 ## Checkpoint: onde parou e como retomar
 
-**Parou em:** lote 2 concluído (40 commits sintéticos executados, `syn-0001`..`syn-0040`). Próximo passo: lote 3.
+**Parou em:** lote 3 concluído (60 commits sintéticos executados, `syn-0001`..`syn-0060`). Próximo passo: lote 4.
 
 **Repositórios e branches (todas enviadas ao GitHub):**
 
@@ -24,10 +24,10 @@ cd /mnt/ssd1/projects/financial-lab-account && docker compose stop   # libera CP
 cd /mnt/ssd1/projects/financial-lab-testware
 npm run -s dataset && npm run -s dataset:report      # estado atual dos critérios
 # ajustar mutation/recipes.json conforme o relatório (ver "Loop" abaixo), depois:
-npx tsx mutation/generate.ts --count 20 --seed 3000  # lote 3 (seed do lote N = N*1000)
-npx tsx mutation/run.ts --slots 2 --workers 4 > mutation/logs/batch3.log 2>&1
+npx tsx mutation/generate.ts --count 20 --seed 4000  # lote 4 (seed do lote N = N*1000)
+npx tsx mutation/run.ts --slots 2 --workers 4 > mutation/logs/batch4.log 2>&1
 npm run -s dataset && npm run -s dataset:report
-git add mutation/commits mutation/results mutation/recipes.json data && git commit -m "data: lote 3 ..."
+git add mutation/commits mutation/results mutation/recipes.json data && git commit -m "data: lote 4 ..."
 git push git@github.com:Jpsouza3/financial-lab-testware.git feat/fase-7-selector   # o remote https não tem credencial
 ```
 
@@ -49,6 +49,7 @@ git push git@github.com:Jpsouza3/financial-lab-testware.git feat/fase-7-selector
 |---|---|---|---|---|
 | 1 | syn-0001..0020 | 1000 | pesos iniciais do plano | 55% com falha; account em 85%; 10/68 itens B sorteados, todos mataram |
 | 2 | syn-0021..0040 | 2000 | `neutral-refactor` 30→36, `single-break` 25→22, `multi-break` 10→9, `cross-service` 10→8; `serviceWeights.account` 0,8, transfer/antifraud 1,1; itens B já usados com peso 0,3 | 45% com falha (dentro do alvo); account 77,5%; 18/68 itens B sorteados, 17 mataram (B-ACC-11 é equivalente: a Transfer API valida antes) |
+| 3 | syn-0041..0060 | 3000 | `neutral-refactor` 36→33, `single-break` 22→28, `multi-break` 9→7; `serviceWeights.account` 0,6; os 18 itens B usados com peso 0,3 | 85% com falha no lote (58,3% no acumulado, acima do alvo); account 68,3%; 32/68 itens B sorteados, 30 mataram (B-ACC-12 sobreviveu); testes que já falharam 63%→92,6%; `single-break` deu 2–6 falhas, não 1–2 |
 
 Regra de ajuste usada (seção 2 do plano): fração com falha acima de 50% → mais `neutral-refactor`; serviço acima/abaixo → `serviceWeights`; itens B nunca sorteados → `itemWeights` 0,3 nos já usados; testes que nunca falham → ver `data/dataset-report.json` (`gaps.never_failed_tests`): ou falta item no catálogo que os alcance (propor `B-XXX-NN` novo, validar com `npm run mutation:validate -- --compile --ids ...`), ou o teste é fraco (reforçar só numa suíte `T1`, refazendo os rótulos).
 
@@ -94,33 +95,33 @@ Cortada até agora por tempo, conforme a ordem de corte do plano.
 
 ## Números
 
-Depois de 2 lotes (40 commits sintéticos, todos válidos; 9.800 linhas mudança × teste):
+Depois de 3 lotes (60 commits sintéticos, todos válidos; 14.700 linhas mudança × teste):
 
 | # | Critério (Apêndice B) | Valor | Alvo | Status |
 |---|---|---|---|---|
-| 1 | Commits válidos | 40 | ≥ 120 | falta (lotes 3+) |
-| 2 | Commits com ≥ 1 falha | 45,0% | 30–50% | ok |
-| 3 | Serviços / cross-service | account 77,5%, transfer 45,0%, antifraud 55,0%; cross 57,5% | ≥ 25% cada; cross ≥ 10% | ok |
-| 4 | Testes que falham em ≥ 1 commit | 63,1% (154/244) | ≥ 70% | falta |
-| 5 | Itens B que mataram ≥ 1 teste | 94,4% (17/18; 50 nunca sorteados) | ≥ 70% | ok |
-| 6 | Cauda pesada | 5 commits com ≥ 10 falhas; 26,7% dos quebradores com 1–2 | ≥ 5 e ≥ 30% | falta (perto) |
+| 1 | Commits válidos | 60 | ≥ 120 | falta (lotes 4+) |
+| 2 | Commits com ≥ 1 falha | 58,3% | 30–50% | falta (passou do alvo no lote 3) |
+| 3 | Serviços / cross-service | account 68,3%, transfer 48,3%, antifraud 56,7%; cross 58,3% | ≥ 25% cada; cross ≥ 10% | ok |
+| 4 | Testes que falham em ≥ 1 commit | 92,6% (226/244) | ≥ 70% | ok |
+| 5 | Itens B que mataram ≥ 1 teste | 93,8% (30/32; 36 nunca sorteados) | ≥ 70% | ok |
+| 6 | Cauda pesada | 10 commits com ≥ 10 falhas; 18,5% dos quebradores com 1–2 | ≥ 5 e ≥ 30% | falta |
 | 7 | Flakiness da base | 0 execuções | ≥ 20 | falta (pendência 2) |
 | 8 | Sem vazamento | split por `seq`; `catalog_ids` só auditoria | — | ok |
-| 9 | Dataset discrimina | recall médio do baseline 82,1% (10/18 commits com 100%) | < 100% | ok |
+| 9 | Dataset discrimina | recall médio do baseline 87,1% (21/35 commits com 100%) | < 100% | ok |
 
-Flakiness observada nas reexecuções dos lotes: 4 testes oscilaram uma vez em 40 commits (marcados `flaky`, não contam como falha).
+Lacunas: 18 testes nunca falharam; B-ACC-11 e B-ACC-12 sobreviveram (equivalentes: a validação acontece antes, em outra camada). Flakiness nas reexecuções do lote 3: `syn-0047` (5) e `syn-0060` (1). `syn-0042` levou 25 min (outlier de tempo, resultado válido).
 
-Replay (split temporal 28 treino / 12 teste, `seq` 29..40):
+Replay (split temporal 42 treino / 18 teste, `seq` 43..60):
 
-| Seletor | Recall médio | Recall por teste | Tempo economizado | Testes rodados |
-|---|---|---|---|---|
-| Rodar tudo | 100% | 100% | 0% | 100% |
-| Serviço → testes | 72,9% | 76,3% | 53,1% | 55,2% |
-| Serviço → testes + falhas recentes | 78,5% | 84,9% | 47,2% | 56,4% |
+| Seletor | Recall médio | Recall por teste | Mudanças com 100% | Tempo economizado | Testes rodados |
+|---|---|---|---|---|---|
+| Rodar tudo | 100% | 100% | 100% | 0% | 100% |
+| Serviço → testes | 92,0% | 78,9% | 68,8% | 41,5% | 53,6% |
+| Serviço → testes + falhas recentes | 98,0% | 93,2% | 81,3% | 19,4% | 68,4% |
 
-O baseline perde falhas cruzadas (ex.: mudança no antifraude quebrando testes de transfer; campo novo em resposta de saldo quebrando testes de todos os serviços): é o espaço que o modelo precisa ocupar.
+O baseline ainda perde falhas cruzadas, e o ganho do "falhas recentes" custa tempo: o modelo precisa de recall alto rodando perto de metade da suíte.
 
-**Sugestão para o lote 3:** subir `single-break` (critério 6: mais commits com 1–2 falhas), manter `itemWeights` 0,3 nos itens B já usados (agora 18) para alcançar os 90 testes que nunca falharam, e baixar mais `serviceWeights.account` (0,6) porque os neutros de account ainda puxam a fração para 77,5%.
+**Sugestão para o lote 4:** para trazer o critério 2 de volta a ≤ 50% até 120 commits, só uns 40% dos próximos 60 podem falhar: subir `neutral-refactor` (33→45) e baixar `config-change` (10→6, os K quebraram 2–4 testes em 4/4 commits), `multi-break` (7→4) e `cross-service` (8→6). Para o critério 6, dar peso 2 aos itens B que mataram só 1–2 testes (`B-OPN-01`, `B-RVL-02`, `B-STM-02`, `B-STS-01`, `B-ACC-05`) e 0,3 aos que derrubam dezenas (`B-TRF-06`, `B-FRL-05`, `B-RVL-01`, `B-CPF-*`).
 
 ## ADRs
 

@@ -1,0 +1,26 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..7b4267d 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -4,7 +4,7 @@ namespace financial_lab_account.Business.Models;
+ 
+ public class Account : Entity
+ {
+-    public const int MaxActiveHolds = 5;
++    public const int MaxActiveHolds = 6;
+ 
+     public required string Name { get; init; }
+     public required string Document { get; init; }
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..662fe64 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -49,7 +49,7 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         var items = await repository.ListEntriesAsync(query, ct);
+ 
+         return new Statement(accountId, start, end, entryType, pageNumber, size, totals.Count,
+-            (totals.Count + size - 1) / size, opening, closing, totals.Credits, totals.Debits, items);
++            (totals.Count + size - 1) / size, closing, opening, totals.Credits, totals.Debits, items);
+     }
+ 
+     private static DateOnly? ParseDate(string? value)

@@ -1,0 +1,41 @@
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..0d57e84 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -14,6 +14,7 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+     private static readonly Dictionary<string, EntryType> Types = Enum.GetValues<EntryType>()
+         .ToDictionary(t => t.ToString(), StringComparer.Ordinal);
+ 
++    /// <summary>Monta o extrato paginado do período.</summary>
+     public async Task<Statement> GetAsync(Guid accountId, string? from, string? to, string? type, string? page,
+         string? pageSize, CancellationToken ct)
+     {
+diff --git a/financial-lab-antifraud.Api/Rules/RuleValidator.cs b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+index cb94ced..a3c5c94 100644
+--- a/financial-lab-antifraud.Api/Rules/RuleValidator.cs
++++ b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+@@ -15,12 +15,12 @@ public static class RuleValidator
+             foreach (var (key, messages) in Validate(rules[i], $"rules[{i}]"))
+                 errors[key] = messages;
+ 
+-        var duplicated = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
++        var repeatedIds = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
+             .Where(g => g.Count() > 1)
+             .Select(g => g.Key)
+             .ToList();
+-        if (duplicated.Count > 0)
+-            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", duplicated)}."];
++        if (repeatedIds.Count > 0)
++            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", repeatedIds)}."];
+ 
+         return errors;
+     }
+@@ -49,7 +49,7 @@ public static class RuleValidator
+             Add("minAmount", "O valor mínimo não pode ser negativo.");
+         if (rule.MaxAmount < 0)
+             Add("maxAmount", "O valor máximo não pode ser negativo.");
+-        if (rule.MinAmount > rule.MaxAmount)
++        if (rule.MinAmount >= rule.MaxAmount)
+             Add("minAmount", "O valor mínimo deve ser menor ou igual ao máximo.");
+         if (rule.DelayMs is < 0 or > MaxDelayMs)
+             Add("delayMs", $"O atraso deve estar entre 0 e {MaxDelayMs} ms.");

@@ -1,0 +1,42 @@
+diff --git a/financial-lab-transfer.Business/Models/Transfer.cs b/financial-lab-transfer.Business/Models/Transfer.cs
+index 7698349..83b4cbc 100644
+--- a/financial-lab-transfer.Business/Models/Transfer.cs
++++ b/financial-lab-transfer.Business/Models/Transfer.cs
+@@ -32,8 +32,6 @@ public class Transfer : Entity
+ 
+     public static Transfer Create(TransferRequest request)
+     {
+-        if (request.SourceAccountId == request.DestinationAccountId)
+-            throw new DomainException("A conta de origem e a de destino devem ser diferentes.");
+         if (request.Amount <= 0)
+             throw new DomainException("O valor deve ser maior que zero.");
+         if (decimal.Round(request.Amount, 2) != request.Amount)
+diff --git a/financial-lab-transfer.Business/Services/SimulationService.cs b/financial-lab-transfer.Business/Services/SimulationService.cs
+index ebb59e6..e726a0e 100644
+--- a/financial-lab-transfer.Business/Services/SimulationService.cs
++++ b/financial-lab-transfer.Business/Services/SimulationService.cs
+@@ -15,7 +15,7 @@ public class SimulationService(ITransferService transfers) : ISimulationService
+             throw new DomainException($"A quantidade de transferências deve estar entre 1 e {MaxTransfers}.");
+         if (request.MinAmount < 0.01m || request.MaxAmount < request.MinAmount)
+             throw new DomainException("O intervalo de valores deve ter mínimo >= 0,01 e máximo >= mínimo.");
+-        if (accountIds.Count < 2)
++        if (accountIds.Count < 1)
+             throw new DomainException("A simulação precisa de pelo menos duas contas.");
+ 
+         var simulationId = Guid.NewGuid();
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..02b234f 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -117,9 +117,8 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+         => HandleAsync(accountId, endToEndId, async (transfer, leg) =>
+         {
+-            if (leg == TransferLeg.Credit && transfer.RejectCredit(reason))
+-                await accounts.RequestCreditAsync(transfer.SourceAccountId, transfer.Amount,
+-                    transfer.RefundEndToEndId!, $"Devolução da transferência {transfer.Id}", ct);
++            if (leg == TransferLeg.Credit)
++                transfer.RejectCredit(reason);
+             else if (leg == TransferLeg.Refund)
+                 transfer.RejectRefund(reason);
+         }, ct);
