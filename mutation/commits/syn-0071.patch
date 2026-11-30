@@ -1,0 +1,25 @@
+diff --git a/financial-lab-antifraud.Api/Models/FraudRule.cs b/financial-lab-antifraud.Api/Models/FraudRule.cs
+index 17f4bb6..0d9079f 100644
+--- a/financial-lab-antifraud.Api/Models/FraudRule.cs
++++ b/financial-lab-antifraud.Api/Models/FraudRule.cs
+@@ -31,6 +31,7 @@ public class FraudRule
+     public int? DelayMs { get; set; }
+     public DeliveryMode Delivery { get; set; } = DeliveryMode.Normal;
+     public int SubmitFailures { get; set; }
++    public string? Owner { get; set; }
+ 
+     public bool Matches(AnalysisRequest request)
+         => Enabled
+diff --git a/financial-lab-transfer.Api/Models/TransferModels.cs b/financial-lab-transfer.Api/Models/TransferModels.cs
+index d0be143..374fd44 100644
+--- a/financial-lab-transfer.Api/Models/TransferModels.cs
++++ b/financial-lab-transfer.Api/Models/TransferModels.cs
+@@ -8,7 +8,7 @@ public record CreateTransferRequest(Guid SourceAccountId, Guid DestinationAccoun
+ public record TransferResponse(Guid Id, Guid SourceAccountId, Guid DestinationAccountId, decimal Amount,
+     string? Description, string EndToEndId, string? RefundEndToEndId, TransferStatus Status, string? FailureReason,
+     Guid? SimulationId, DateTime CreatedAt, DateTime UpdatedAt, TransferLegResponse? Debit,
+-    TransferLegResponse? Credit, TransferLegResponse? Refund)
++    TransferLegResponse? Credit, TransferLegResponse? Refund, string Currency = "BRL")
+ {
+     public static TransferResponse From(Transfer t)
+         => new(t.Id, t.SourceAccountId, t.DestinationAccountId, t.Amount, t.Description, t.EndToEndId,

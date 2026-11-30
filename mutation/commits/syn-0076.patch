@@ -1,0 +1,40 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..add0c5e 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -98,8 +98,6 @@ public class Account : Entity
+     {
+         if (amount <= 0)
+             throw new DomainException("O valor deve ser maior que zero.");
+-        if (decimal.Round(amount, 2) != amount)
+-            throw new DomainException("O valor deve ter no máximo 2 casas decimais.");
+         if (string.IsNullOrWhiteSpace(endToEndId))
+             throw new DomainException("EndToEndId é obrigatório.");
+         if (endToEndId.Length > LedgerEntry.EndToEndIdMaxLength)
+diff --git a/financial-lab-transfer.Api/Models/TransferModels.cs b/financial-lab-transfer.Api/Models/TransferModels.cs
+index d0be143..374fd44 100644
+--- a/financial-lab-transfer.Api/Models/TransferModels.cs
++++ b/financial-lab-transfer.Api/Models/TransferModels.cs
+@@ -8,7 +8,7 @@ public record CreateTransferRequest(Guid SourceAccountId, Guid DestinationAccoun
+ public record TransferResponse(Guid Id, Guid SourceAccountId, Guid DestinationAccountId, decimal Amount,
+     string? Description, string EndToEndId, string? RefundEndToEndId, TransferStatus Status, string? FailureReason,
+     Guid? SimulationId, DateTime CreatedAt, DateTime UpdatedAt, TransferLegResponse? Debit,
+-    TransferLegResponse? Credit, TransferLegResponse? Refund)
++    TransferLegResponse? Credit, TransferLegResponse? Refund, string Currency = "BRL")
+ {
+     public static TransferResponse From(Transfer t)
+         => new(t.Id, t.SourceAccountId, t.DestinationAccountId, t.Amount, t.Description, t.EndToEndId,
+diff --git a/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+new file mode 100644
+index 0000000..775d93d
+--- /dev/null
++++ b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+@@ -0,0 +1,8 @@
++namespace financial_lab_transfer.Business.Models;
++
++public static class TransferStatusExtensions
++{
++    public static bool IsTerminal(this TransferStatus status)
++        => status is TransferStatus.Completed or TransferStatus.Failed or TransferStatus.Refunded
++            or TransferStatus.RefundFailed or TransferStatus.FraudRejected;
++}

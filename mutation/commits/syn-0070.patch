@@ -1,0 +1,63 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..ca100f3 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -19,8 +19,15 @@ public class Account : Entity
+     public decimal AvailableBalance => Balance - BlockedBalance;
+     public uint Version { get; private set; }
+ 
+-    public static Account Open(string name, string document, string branch, string number, DateTime now)
+-        => new() { Name = name, Document = document, Branch = branch, Number = number, OpenedAt = now };
++    public static Account Open(string name, string document, string branch, string number, DateTime now) =>
++        new()
++        {
++            Name = name,
++            Document = document,
++            Branch = branch,
++            Number = number,
++            OpenedAt = now
++        };
+ 
+     public LedgerEntry Credit(decimal amount, string endToEndId, string? description = null)
+     {
+diff --git a/financial-lab-account.Business/Services/BalanceHoldService.cs b/financial-lab-account.Business/Services/BalanceHoldService.cs
+index df78a2e..464478b 100644
+--- a/financial-lab-account.Business/Services/BalanceHoldService.cs
++++ b/financial-lab-account.Business/Services/BalanceHoldService.cs
+@@ -106,7 +106,7 @@ public partial class BalanceHoldService(IAccountRepository repository, TimeProvi
+     public async Task<int> ExpireDueAsync(int batchSize, CancellationToken ct)
+     {
+         var now = clock.GetUtcNow().UtcDateTime;
+-        var expired = 0;
++        var expiredCount = 0;
+ 
+         foreach (var holdId in await repository.ListExpiredHoldIdsAsync(now, batchSize, ct))
+         {
+@@ -119,14 +119,14 @@ public partial class BalanceHoldService(IAccountRepository repository, TimeProvi
+             try
+             {
+                 await repository.SaveChangesAsync(ct);
+-                expired++;
++                expiredCount++;
+             }
+             catch (ConcurrencyConflictException)
+             {
+             }
+         }
+ 
+-        return expired;
++        return expiredCount;
+     }
+ 
+     private static NotFoundException HoldNotFound() => new("Bloqueio não encontrado.");
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..3376d67 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -1,5 +1,5 @@
+-using System.Net;
+ using System.Text;
++using System.Net;
+ using System.Text.Json;
+ using System.Text.Json.Serialization;
+ using System.Threading.Channels;

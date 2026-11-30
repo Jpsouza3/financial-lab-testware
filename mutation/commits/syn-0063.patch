@@ -1,0 +1,34 @@
+diff --git a/financial-lab-account.Business/Services/AccountManagementService.cs b/financial-lab-account.Business/Services/AccountManagementService.cs
+index 4136418..bc21fb8 100644
+--- a/financial-lab-account.Business/Services/AccountManagementService.cs
++++ b/financial-lab-account.Business/Services/AccountManagementService.cs
+@@ -19,7 +19,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+     public async Task<Account> OpenAsync(string? name, string? document, string? branch, decimal? initialDeposit,
+         CancellationToken ct)
+     {
+-        var normalizedName = NormalizeName(name);
++        var cleanName = NormalizeName(name);
+         if (!Cpf.IsValid(document))
+             throw new DomainException("CPF inválido.");
+         branch ??= DefaultBranch;
+@@ -39,7 +39,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+                 throw new ConflictException("Já existe uma conta não encerrada para este documento.");
+ 
+             var number = (await repository.GetLastNumberAsync(branch, ct) + 1).ToString("D5");
+-            var account = Account.Open(normalizedName, document!, branch, number, clock.GetUtcNow().UtcDateTime);
++            var account = Account.Open(cleanName, document!, branch, number, clock.GetUtcNow().UtcDateTime);
+             repository.AddAccount(account);
+ 
+             if (deposit > 0)
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..a2d6bca 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -10,6 +10,7 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+     public const string RejectedByAntifraudReason = "Recusada pelo antifraude.";
+     public const string ScreeningTimeoutReason = "O antifraude não respondeu a tempo.";
+ 
++    /// <summary>Cria as transferências e pede a análise antifraude de cada uma.</summary>
+     public async Task<IReadOnlyList<Transfer>> CreateAsync(IReadOnlyList<TransferRequest> requests,
+         CancellationToken ct)
+     {

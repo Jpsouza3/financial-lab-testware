@@ -1,0 +1,71 @@
+diff --git a/financial-lab-account.Business/Services/AccountManagementService.cs b/financial-lab-account.Business/Services/AccountManagementService.cs
+index 4136418..bc21fb8 100644
+--- a/financial-lab-account.Business/Services/AccountManagementService.cs
++++ b/financial-lab-account.Business/Services/AccountManagementService.cs
+@@ -19,7 +19,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+     public async Task<Account> OpenAsync(string? name, string? document, string? branch, decimal? initialDeposit,
+         CancellationToken ct)
+     {
+-        var normalizedName = NormalizeName(name);
++        var cleanName = NormalizeName(name);
+         if (!Cpf.IsValid(document))
+             throw new DomainException("CPF inválido.");
+         branch ??= DefaultBranch;
+@@ -39,7 +39,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+                 throw new ConflictException("Já existe uma conta não encerrada para este documento.");
+ 
+             var number = (await repository.GetLastNumberAsync(branch, ct) + 1).ToString("D5");
+-            var account = Account.Open(normalizedName, document!, branch, number, clock.GetUtcNow().UtcDateTime);
++            var account = Account.Open(cleanName, document!, branch, number, clock.GetUtcNow().UtcDateTime);
+             repository.AddAccount(account);
+ 
+             if (deposit > 0)
+diff --git a/financial-lab-account.Business/Services/AccountTransactionService.cs b/financial-lab-account.Business/Services/AccountTransactionService.cs
+index 4b170b6..66b706a 100644
+--- a/financial-lab-account.Business/Services/AccountTransactionService.cs
++++ b/financial-lab-account.Business/Services/AccountTransactionService.cs
+@@ -42,10 +42,10 @@ public class AccountTransactionService(IAccountRepository repository) : IAccount
+             }
+             catch (DuplicateEntryException)
+             {
+-                var winner = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
++                var existingCommand = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
+                              ?? throw new InvalidOperationException(
+                                  $"Operação {endToEndId} da conta {accountId} não encontrada após violação de unicidade.");
+-                return await ToResultAsync(winner, type, amount, ct);
++                return await ToResultAsync(existingCommand, type, amount, ct);
+             }
+         }
+     }
+diff --git a/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http b/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
+index 66a7727..40c0355 100644
+--- a/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
++++ b/financial-lab-antifraud.Api/financial-lab-antifraud.Api.http
+@@ -49,3 +49,6 @@ GET {{host}}/analyses?take=20
+ 
+ ### Limpar as análises em memória
+ DELETE {{host}}/analyses
++
++### Últimas 10 análises
++GET {{host}}/analyses?take=10
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..58808d1 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 
+@@ -10,6 +10,7 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+     public const string RejectedByAntifraudReason = "Recusada pelo antifraude.";
+     public const string ScreeningTimeoutReason = "O antifraude não respondeu a tempo.";
+ 
++    /// <summary>Cria as transferências e pede a análise antifraude de cada uma.</summary>
+     public async Task<IReadOnlyList<Transfer>> CreateAsync(IReadOnlyList<TransferRequest> requests,
+         CancellationToken ct)
+     {

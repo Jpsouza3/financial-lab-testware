@@ -1,0 +1,62 @@
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..352a7fc 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -18,11 +18,11 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         string? pageSize, CancellationToken ct)
+     {
+         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+-        var parsedFrom = ParseDate(from);
++        var fromDate = ParseDate(from);
+         var parsedTo = ParseDate(to);
+ 
+         var end = parsedTo ?? today;
+-        var start = parsedFrom ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
++        var start = fromDate ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
+         if (end > today)
+             throw new DomainException("A data final não pode estar no futuro.");
+         if (start > end)
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..1e92e14 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -60,10 +60,10 @@ public class WebhookDispatcher(
+ 
+             if (analysis.Delivery == DeliveryMode.Flip)
+             {
+-                var flipped = analysis.Status == AnalysisStatus.Approved
++                var reversed = analysis.Status == AnalysisStatus.Approved
+                     ? AnalysisStatus.Rejected
+                     : AnalysisStatus.Approved;
+-                await DeliverAsync(analysis, analysis.ToPayload(flipped, "Decisão revista."), Guid.NewGuid(), false,
++                await DeliverAsync(analysis, analysis.ToPayload(reversed, "Decisão revista."), Guid.NewGuid(), false,
+                     ct);
+             }
+ 
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..26da954 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 
+@@ -50,11 +50,11 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+     {
+         var now = UtcClock.Now;
+-        var stale = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
++        var staleTransfers = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
+             ct);
+         var reconciled = 0;
+ 
+-        foreach (var transfer in stale)
++        foreach (var transfer in staleTransfers)
+         {
+             var decision = await antifraud.FindDecisionAsync(transfer.EndToEndId, ct);
+             try

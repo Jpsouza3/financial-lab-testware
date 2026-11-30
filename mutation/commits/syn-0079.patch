@@ -1,0 +1,26 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..3c39dd9 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -96,7 +96,7 @@ public class Account : Entity
+ 
+     public static void ValidateMovement(decimal amount, string endToEndId, string? description)
+     {
+-        if (amount <= 0)
++        if (amount < 0)
+             throw new DomainException("O valor deve ser maior que zero.");
+         if (decimal.Round(amount, 2) != amount)
+             throw new DomainException("O valor deve ter no máximo 2 casas decimais.");
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..282f856 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 

@@ -1,0 +1,25 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..3c39dd9 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -96,7 +96,7 @@ public class Account : Entity
+ 
+     public static void ValidateMovement(decimal amount, string endToEndId, string? description)
+     {
+-        if (amount <= 0)
++        if (amount < 0)
+             throw new DomainException("O valor deve ser maior que zero.");
+         if (decimal.Round(amount, 2) != amount)
+             throw new DomainException("O valor deve ter no máximo 2 casas decimais.");
+diff --git a/financial-lab-antifraud.Api/Rules/RuleIds.cs b/financial-lab-antifraud.Api/Rules/RuleIds.cs
+new file mode 100644
+index 0000000..7851603
+--- /dev/null
++++ b/financial-lab-antifraud.Api/Rules/RuleIds.cs
+@@ -0,0 +1,6 @@
++namespace financial_lab_antifraud.Api.Rules;
++
++public static class RuleIds
++{
++    public static string Normalize(string id) => id.Trim().ToLowerInvariant();
++}

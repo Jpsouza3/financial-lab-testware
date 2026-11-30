@@ -1,0 +1,25 @@
+{
+  "id": "syn-0064",
+  "seq": 64,
+  "seed": 4003,
+  "recipe": "feature",
+  "commit_kind": "mixed",
+  "catalog_ids": [
+    "B-ACC-11",
+    "D-04c"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Models/Account.cs",
+    "financial-lab-antifraud.Api/Rules/RuleIds.cs"
+  ],
+  "changed_services": [
+    "account",
+    "antifraud"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 7,
+  "lines_removed": 1,
+  "lines_changed": 8,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T21:04:24.408Z"
+}

@@ -1,0 +1,64 @@
+diff --git a/README.md b/README.md
+index f2d71ed..3e1b361 100644
+--- a/README.md
++++ b/README.md
+@@ -97,7 +97,7 @@ docker compose ps
+ docker compose logs -f account-api transfer-api antifraud-api
+ ```
+ 
+-O serviço `migrations` aparece como `Exited (0)` em `docker compose ps -a`, e isso é esperado.
++O serviço `migrations` aparece como `Exited (0)` em `docker compose ps -a`, e isso é esperado: ele só aplica as migrações e termina.
+ 
+ ### Várias instâncias na mesma máquina
+ 
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..3376d67 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -1,5 +1,5 @@
+-using System.Net;
+ using System.Text;
++using System.Net;
+ using System.Text.Json;
+ using System.Text.Json.Serialization;
+ using System.Threading.Channels;
+diff --git a/financial-lab-transfer.Api/Workers/ScreeningReconciler.cs b/financial-lab-transfer.Api/Workers/ScreeningReconciler.cs
+index d48607e..8c711e6 100644
+--- a/financial-lab-transfer.Api/Workers/ScreeningReconciler.cs
++++ b/financial-lab-transfer.Api/Workers/ScreeningReconciler.cs
+@@ -25,7 +25,7 @@ public class ScreeningReconciler(
+                     settings.ReconcileBatchSize, stoppingToken);
+ 
+                 if (reconciled > 0)
+-                    logger.LogInformation("Reconciliação do antifraude: {Count} transferência(s) resolvida(s).",
++                    logger.LogInformation("Reconciliação: {Count} transferência(s) resolvida(s) nesta rodada.",
+                         reconciled);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..26da954 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 
+@@ -50,11 +50,11 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+     {
+         var now = UtcClock.Now;
+-        var stale = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
++        var staleTransfers = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
+             ct);
+         var reconciled = 0;
+ 
+-        foreach (var transfer in stale)
++        foreach (var transfer in staleTransfers)
+         {
+             var decision = await antifraud.FindDecisionAsync(transfer.EndToEndId, ct);
+             try

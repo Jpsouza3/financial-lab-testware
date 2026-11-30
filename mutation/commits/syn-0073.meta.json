@@ -1,0 +1,24 @@
+{
+  "id": "syn-0073",
+  "seq": 73,
+  "seed": 4012,
+  "recipe": "multi-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-TRF-05",
+    "B-TSV-01"
+  ],
+  "changed_files": [
+    "financial-lab-transfer.Business/Models/Transfer.cs",
+    "financial-lab-transfer.Business/Services/TransferService.cs"
+  ],
+  "changed_services": [
+    "transfer"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 2,
+  "lines_removed": 5,
+  "lines_changed": 7,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T21:04:24.857Z"
+}

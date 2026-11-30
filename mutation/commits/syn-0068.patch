@@ -1,0 +1,30 @@
+diff --git a/financial-lab-account.Business/Services/AccountTransactionService.cs b/financial-lab-account.Business/Services/AccountTransactionService.cs
+index 4b170b6..66b706a 100644
+--- a/financial-lab-account.Business/Services/AccountTransactionService.cs
++++ b/financial-lab-account.Business/Services/AccountTransactionService.cs
+@@ -42,10 +42,10 @@ public class AccountTransactionService(IAccountRepository repository) : IAccount
+             }
+             catch (DuplicateEntryException)
+             {
+-                var winner = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
++                var existingCommand = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
+                              ?? throw new InvalidOperationException(
+                                  $"Operação {endToEndId} da conta {accountId} não encontrada após violação de unicidade.");
+-                return await ToResultAsync(winner, type, amount, ct);
++                return await ToResultAsync(existingCommand, type, amount, ct);
+             }
+         }
+     }
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..d6e132b 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -71,8 +71,6 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+                         reconciled++;
+                         break;
+                     case ScreeningOutcome.NotFound:
+-                        await antifraud.RequestAnalysisAsync(transfer, ct);
+-                        await repository.SaveChangesAsync(ct);
+                         break;
+                 }
+             }

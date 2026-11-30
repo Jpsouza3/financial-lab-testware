@@ -1,0 +1,27 @@
+{
+  "id": "syn-0066",
+  "seq": 66,
+  "seed": 4005,
+  "recipe": "cross-service",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-STS-01",
+    "N-08c",
+    "N-01c"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/AccountManagementService.cs",
+    "financial-lab-account.Business/Services/AccountTransactionService.cs",
+    "financial-lab-antifraud.Api/Rules/RuleValidator.cs"
+  ],
+  "changed_services": [
+    "account",
+    "antifraud"
+  ],
+  "files_changed_count": 3,
+  "lines_added": 4,
+  "lines_removed": 4,
+  "lines_changed": 8,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T21:04:24.507Z"
+}

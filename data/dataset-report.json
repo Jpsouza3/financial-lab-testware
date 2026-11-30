@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-11-30T12:49:23.876Z",
+  "generated_at": "2026-11-30T21:49:12.026Z",
   "criteria": [
     {
       "id": 1,
       "name": "Commits válidos",
       "target": ">= 120 (desejável 200)",
-      "value": "60 de 60",
+      "value": "80 de 80",
       "pass": false
     },
     {
       "id": 2,
       "name": "Commits com >= 1 falha confirmada",
       "target": "30% a 50%",
-      "value": "58.3%",
+      "value": "55.0%",
       "pass": false
     },
     {
       "id": 3,
       "name": "Cobertura por serviço / cross-service",
       "target": ">= 25% cada; cross >= 10%",
-      "value": "account 68.3%, transfer 48.3%, antifraud 56.7%; cross 58.3%",
+      "value": "account 68.8%, transfer 55.0%, antifraud 57.5%; cross 65.0%",
       "pass": true
     },
     {
@@ -33,14 +33,14 @@
       "id": 5,
       "name": "Itens quebradores que mataram >= 1 teste",
       "target": ">= 70%",
-      "value": "93.8% (30/32 aplicados; 36 nunca sorteados)",
+      "value": "97.3% (36/37 aplicados; 31 nunca sorteados)",
       "pass": true
     },
     {
       "id": 6,
       "name": "Cauda pesada de falhas",
       "target": ">= 5 commits com >= 10 falhas e >= 30% dos quebradores com 1-2",
-      "value": "10 commits com >= 10; 18.5% com 1-2",
+      "value": "14 commits com >= 10; 20.6% com 1-2",
       "pass": false
     },
     {
@@ -61,7 +61,7 @@
       "id": 9,
       "name": "Dataset discrimina (baseline serviço→testes)",
       "target": "recall < 100% e rodar tudo mais caro",
-      "value": "recall médio 87.1%; 21/35 commits com recall 100%",
+      "value": "recall médio 89.7%; 30/44 commits com recall 100%",
       "pass": true
     }
   ],
@@ -87,8 +87,7 @@
       "transfer/post-transfer.spec.ts › POST /transfers › validação do corpo › TRF-11: Corpo ausente ou JSON malformado responde 400"
     ],
     "surviving_breaking_items": [
-      "B-ACC-11",
-      "B-ACC-12"
+      "B-ACC-11"
     ],
     "never_sampled_breaking_items": [
       "B-ACC-01",
@@ -96,8 +95,6 @@
       "B-ACC-06",
       "B-ACC-08",
       "B-ACC-09",
-      "B-ACC-10",
-      "B-ACC-13",
       "B-TXN-01",
       "B-TXN-02",
       "B-TXN-03",
@@ -118,10 +115,7 @@
       "B-AWK-01",
       "B-AWK-02",
       "B-TRF-02",
-      "B-TRF-07",
-      "B-TSV-01",
       "B-TSV-03",
-      "B-TSV-04",
       "B-WHS-01",
       "B-WHS-02",
       "B-WHS-03",
@@ -131,14 +125,14 @@
   },
   "distribution": {
     "by_kind": {
-      "mixed": 3,
-      "neutral": 21,
-      "breaking": 26,
-      "additive": 3,
-      "config": 7
+      "mixed": 6,
+      "neutral": 29,
+      "breaking": 32,
+      "additive": 4,
+      "config": 9
     },
     "by_status": {
-      "ok": 60
+      "ok": 80
     },
     "failures_per_commit": [
       100,
@@ -200,7 +194,27 @@
       6,
       2,
       47,
-      6
+      6,
+      0,
+      0,
+      0,
+      0,
+      5,
+      2,
+      0,
+      1,
+      2,
+      0,
+      98,
+      0,
+      6,
+      0,
+      0,
+      59,
+      14,
+      15,
+      0,
+      0
     ]
   }
 }

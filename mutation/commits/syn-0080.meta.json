@@ -1,0 +1,29 @@
+{
+  "id": "syn-0080",
+  "seq": 80,
+  "seed": 4019,
+  "recipe": "neutral-refactor",
+  "commit_kind": "neutral",
+  "catalog_ids": [
+    "N-01d",
+    "N-01a",
+    "N-03b",
+    "N-01e"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/StatementService.cs",
+    "financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs",
+    "financial-lab-transfer.Business/Services/TransferService.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer",
+    "antifraud"
+  ],
+  "files_changed_count": 3,
+  "lines_added": 8,
+  "lines_removed": 8,
+  "lines_changed": 16,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-11-30T21:04:25.128Z"
+}

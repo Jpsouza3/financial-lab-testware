@@ -3,7 +3,7 @@
   "recipes": [
     {
       "id": "neutral-refactor",
-      "weight": 33,
+      "weight": 45,
       "neutral": [
         2,
         6
@@ -23,7 +23,7 @@
     },
     {
       "id": "multi-break",
-      "weight": 7,
+      "weight": 4,
       "breaking": [
         2,
         3
@@ -32,7 +32,7 @@
     },
     {
       "id": "cross-service",
-      "weight": 8,
+      "weight": 6,
       "breaking": [
         1,
         2
@@ -57,7 +57,7 @@
     },
     {
       "id": "config-change",
-      "weight": 10,
+      "weight": 6,
       "config": [
         1,
         2
@@ -117,16 +117,20 @@
     "B-FRL-04": 0.3,
     "B-FRL-05": 0.3,
     "B-HLD-06": 0.3,
-    "B-OPN-01": 0.3,
+    "B-OPN-01": 2,
     "B-RVL-01": 0.3,
-    "B-RVL-02": 0.3,
+    "B-RVL-02": 2,
     "B-SIM-01": 0.3,
-    "B-STM-02": 0.3,
-    "B-STS-01": 0.3,
+    "B-STM-02": 2,
+    "B-STS-01": 2,
     "B-TRF-06": 0.3,
     "B-TSV-02": 0.3,
     "B-WHD-02": 0.3,
     "B-WHD-03": 0.3,
-    "B-WHD-04": 0.3
+    "B-WHD-04": 0.3,
+    "B-ACC-05": 2,
+    "B-CPF-01": 0.3,
+    "B-CPF-02": 0.3,
+    "B-CPF-03": 0.3
   }
 }
