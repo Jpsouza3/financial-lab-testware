@@ -1,46 +1,46 @@
 {
-  "generated_at": "2026-11-30T21:49:12.026Z",
+  "generated_at": "2026-12-01T02:21:12.911Z",
   "criteria": [
     {
       "id": 1,
       "name": "Commits válidos",
       "target": ">= 120 (desejável 200)",
-      "value": "80 de 80",
+      "value": "100 de 100",
       "pass": false
     },
     {
       "id": 2,
       "name": "Commits com >= 1 falha confirmada",
       "target": "30% a 50%",
-      "value": "55.0%",
+      "value": "52.0%",
       "pass": false
     },
     {
       "id": 3,
       "name": "Cobertura por serviço / cross-service",
       "target": ">= 25% cada; cross >= 10%",
-      "value": "account 68.8%, transfer 55.0%, antifraud 57.5%; cross 65.0%",
+      "value": "account 69.0%, transfer 59.0%, antifraud 57.0%; cross 67.0%",
       "pass": true
     },
     {
       "id": 4,
       "name": "Testes que falham em >= 1 commit",
       "target": ">= 70%",
-      "value": "92.6% (226/244)",
+      "value": "93.0% (227/244)",
       "pass": true
     },
     {
       "id": 5,
       "name": "Itens quebradores que mataram >= 1 teste",
       "target": ">= 70%",
-      "value": "97.3% (36/37 aplicados; 31 nunca sorteados)",
+      "value": "95.1% (39/41 aplicados; 27 nunca sorteados)",
       "pass": true
     },
     {
       "id": 6,
       "name": "Cauda pesada de falhas",
       "target": ">= 5 commits com >= 10 falhas e >= 30% dos quebradores com 1-2",
-      "value": "14 commits com >= 10; 20.6% com 1-2",
+      "value": "15 commits com >= 10; 26.8% com 1-2",
       "pass": false
     },
     {
@@ -61,7 +61,7 @@
       "id": 9,
       "name": "Dataset discrimina (baseline serviço→testes)",
       "target": "recall < 100% e rodar tudo mais caro",
-      "value": "recall médio 89.7%; 30/44 commits com recall 100%",
+      "value": "recall médio 90.6%; 36/52 commits com recall 100%",
       "pass": true
     }
   ],
@@ -73,7 +73,6 @@
       "account/get-statement.spec.ts › GET /accounts/{accountId}/statement › validação dos parâmetros › STM-21: Conta inexistente",
       "account/patch-account-status.spec.ts › PATCH /accounts/{accountId}/status › validação do corpo › STS-13: Conta inexistente",
       "account/post-account.spec.ts › POST /accounts › validação do corpo › OPN-10: name com dígito ou símbolo",
-      "account/post-account.spec.ts › POST /accounts › validação do corpo › OPN-15: CPF cujo cálculo do 2º dígito dá resto 10 tem dígito 0",
       "account/post-hold.spec.ts › POST /accounts/{accountId}/holds › validação do corpo › HLD-12: Conta inexistente",
       "antifraud/get-analysis.spec.ts › GET /analyses › ANL-09: Análise inexistente responde 404 sem corpo",
       "antifraud/post-analysis.spec.ts › POST /analyses › validação do corpo › ANL-03: Campos inválidos respondem 400 por campo",
@@ -87,7 +86,8 @@
       "transfer/post-transfer.spec.ts › POST /transfers › validação do corpo › TRF-11: Corpo ausente ou JSON malformado responde 400"
     ],
     "surviving_breaking_items": [
-      "B-ACC-11"
+      "B-ACC-11",
+      "B-TXN-01"
     ],
     "never_sampled_breaking_items": [
       "B-ACC-01",
@@ -95,7 +95,6 @@
       "B-ACC-06",
       "B-ACC-08",
       "B-ACC-09",
-      "B-TXN-01",
       "B-TXN-02",
       "B-TXN-03",
       "B-TXN-04",
@@ -108,13 +107,10 @@
       "B-STM-01",
       "B-STM-03",
       "B-STM-04",
-      "B-CPF-03",
       "B-OPN-02",
       "B-OPN-03",
       "B-STS-02",
       "B-AWK-01",
-      "B-AWK-02",
-      "B-TRF-02",
       "B-TSV-03",
       "B-WHS-01",
       "B-WHS-02",
@@ -125,14 +121,14 @@
   },
   "distribution": {
     "by_kind": {
-      "mixed": 6,
-      "neutral": 29,
-      "breaking": 32,
-      "additive": 4,
-      "config": 9
+      "mixed": 7,
+      "neutral": 38,
+      "breaking": 39,
+      "additive": 6,
+      "config": 10
     },
     "by_status": {
-      "ok": 80
+      "ok": 100
     },
     "failures_per_commit": [
       100,
@@ -213,6 +209,26 @@
       59,
       14,
       15,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1,
+      0,
+      14,
+      0,
+      0,
+      8,
+      2,
+      0,
+      1,
+      2,
+      1,
+      0,
+      0,
       0,
       0
     ]

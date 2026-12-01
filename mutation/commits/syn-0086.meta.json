@@ -1,0 +1,27 @@
+{
+  "id": "syn-0086",
+  "seq": 86,
+  "seed": 5005,
+  "recipe": "single-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-TSV-04",
+    "N-06a",
+    "N-01b"
+  ],
+  "changed_files": [
+    "financial-lab-account.Api/financial-lab-account.Api.http",
+    "financial-lab-account.Business/Services/BalanceHoldService.cs",
+    "financial-lab-transfer.Business/Services/TransferService.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer"
+  ],
+  "files_changed_count": 3,
+  "lines_added": 7,
+  "lines_removed": 5,
+  "lines_changed": 12,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.496Z"
+}

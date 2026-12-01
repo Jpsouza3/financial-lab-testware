@@ -1,0 +1,28 @@
+diff --git a/financial-lab-account.Api/Endpoints/HoldEndpoints.cs b/financial-lab-account.Api/Endpoints/HoldEndpoints.cs
+index afa8ac8..e45ef81 100644
+--- a/financial-lab-account.Api/Endpoints/HoldEndpoints.cs
++++ b/financial-lab-account.Api/Endpoints/HoldEndpoints.cs
+@@ -24,6 +24,9 @@ public static class HoldEndpoints
+         group.MapGet("/", async (Guid accountId, string? status, IBalanceHoldService service, CancellationToken ct) =>
+             Results.Ok((await service.ListAsync(accountId, status, ct)).Select(HoldResponse.From)));
+ 
++        group.MapGet("/active/count", async (Guid accountId, IBalanceHoldService service, CancellationToken ct) =>
++            Results.Ok(new { accountId, active = (await service.ListAsync(accountId, "Active", ct)).Count }));
++
+         group.MapGet("/{holdId:guid}", async (Guid accountId, Guid holdId, IBalanceHoldService service,
+             CancellationToken ct) =>
+             Results.Ok(HoldResponse.From(await service.GetAsync(accountId, holdId, ct))));
+diff --git a/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+new file mode 100644
+index 0000000..775d93d
+--- /dev/null
++++ b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+@@ -0,0 +1,8 @@
++namespace financial_lab_transfer.Business.Models;
++
++public static class TransferStatusExtensions
++{
++    public static bool IsTerminal(this TransferStatus status)
++        => status is TransferStatus.Completed or TransferStatus.Failed or TransferStatus.Refunded
++            or TransferStatus.RefundFailed or TransferStatus.FraudRejected;
++}

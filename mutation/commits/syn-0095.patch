@@ -1,0 +1,13 @@
+diff --git a/financial-lab-transfer.Business/Models/Transfer.cs b/financial-lab-transfer.Business/Models/Transfer.cs
+index 7698349..074e480 100644
+--- a/financial-lab-transfer.Business/Models/Transfer.cs
++++ b/financial-lab-transfer.Business/Models/Transfer.cs
+@@ -34,8 +34,6 @@ public class Transfer : Entity
+     {
+         if (request.SourceAccountId == request.DestinationAccountId)
+             throw new DomainException("A conta de origem e a de destino devem ser diferentes.");
+-        if (request.Amount <= 0)
+-            throw new DomainException("O valor deve ser maior que zero.");
+         if (decimal.Round(request.Amount, 2) != request.Amount)
+             throw new DomainException("O valor deve ter no máximo 2 casas decimais.");
+         if (request.Description?.Length > DescriptionMaxLength)

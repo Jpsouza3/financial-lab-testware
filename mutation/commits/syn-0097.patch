@@ -1,0 +1,105 @@
+diff --git a/financial-lab-account.Business/Services/AccountManagementService.cs b/financial-lab-account.Business/Services/AccountManagementService.cs
+index 4136418..1b50267 100644
+--- a/financial-lab-account.Business/Services/AccountManagementService.cs
++++ b/financial-lab-account.Business/Services/AccountManagementService.cs
+@@ -25,11 +25,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+         branch ??= DefaultBranch;
+         if (branch.Length != 4 || !branch.All(char.IsAsciiDigit))
+             throw new DomainException("A agência deve ter 4 dígitos.");
+-        var deposit = initialDeposit ?? 0m;
+-        if (deposit is < 0 or > MaxInitialDeposit)
+-            throw new DomainException("O depósito inicial deve estar entre 0 e 5000.00.");
+-        if (decimal.Round(deposit, 2) != deposit)
+-            throw new DomainException("O depósito inicial deve ter no máximo 2 casas decimais.");
++        var deposit = ValidateDeposit(initialDeposit);
+         if (!Branches.Contains(branch))
+             throw new BusinessRuleException("Agência inexistente.");
+ 
+@@ -95,6 +91,16 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+         }
+     }
+ 
++    private static decimal ValidateDeposit(decimal? initialDeposit)
++    {
++        var deposit = initialDeposit ?? 0m;
++        if (deposit is < 0 or > MaxInitialDeposit)
++            throw new DomainException("O depósito inicial deve estar entre 0 e 5000.00.");
++        if (decimal.Round(deposit, 2) != deposit)
++            throw new DomainException("O depósito inicial deve ter no máximo 2 casas decimais.");
++        return deposit;
++    }
++
+     internal static NotFoundException AccountNotFound() => new("Conta não encontrada.");
+ 
+     private static string NormalizeName(string? name)
+diff --git a/financial-lab-account.Business/Services/BalanceHoldService.cs b/financial-lab-account.Business/Services/BalanceHoldService.cs
+index df78a2e..c5ef497 100644
+--- a/financial-lab-account.Business/Services/BalanceHoldService.cs
++++ b/financial-lab-account.Business/Services/BalanceHoldService.cs
+@@ -7,9 +7,9 @@ namespace financial_lab_account.Business.Services;
+ 
+ public partial class BalanceHoldService(IAccountRepository repository, TimeProvider clock) : IBalanceHoldService
+ {
+-    private const int MaxAttempts = 5;
+     private static readonly TimeSpan MinExpiration = TimeSpan.FromSeconds(10);
+     private static readonly TimeSpan MaxExpiration = TimeSpan.FromDays(90);
++    private const int MaxAttempts = 5;
+     private static readonly Dictionary<string, HoldStatus> Statuses = Enum.GetValues<HoldStatus>()
+         .ToDictionary(s => s.ToString(), StringComparer.Ordinal);
+ 
+diff --git a/financial-lab-account.Business/Services/Cpf.cs b/financial-lab-account.Business/Services/Cpf.cs
+index 7759005..423cb05 100644
+--- a/financial-lab-account.Business/Services/Cpf.cs
++++ b/financial-lab-account.Business/Services/Cpf.cs
+@@ -2,6 +2,7 @@ namespace financial_lab_account.Business.Services;
+ 
+ public static class Cpf
+ {
++    /// <summary>Valida um CPF sem máscara.</summary>
+     public static bool IsValid(string? value)
+     {
+         if (value is not { Length: 11 } || !value.All(char.IsAsciiDigit) || value.Distinct().Count() == 1)
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..352a7fc 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -18,11 +18,11 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         string? pageSize, CancellationToken ct)
+     {
+         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+-        var parsedFrom = ParseDate(from);
++        var fromDate = ParseDate(from);
+         var parsedTo = ParseDate(to);
+ 
+         var end = parsedTo ?? today;
+-        var start = parsedFrom ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
++        var start = fromDate ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
+         if (end > today)
+             throw new DomainException("A data final não pode estar no futuro.");
+         if (start > end)
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..8013039 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -10,6 +10,7 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+     public const string RejectedByAntifraudReason = "Recusada pelo antifraude.";
+     public const string ScreeningTimeoutReason = "O antifraude não respondeu a tempo.";
+ 
++    /// <summary>Cria as transferências e pede a análise antifraude de cada uma.</summary>
+     public async Task<IReadOnlyList<Transfer>> CreateAsync(IReadOnlyList<TransferRequest> requests,
+         CancellationToken ct)
+     {
+@@ -50,11 +51,11 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+     {
+         var now = UtcClock.Now;
+-        var stale = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
++        var staleTransfers = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
+             ct);
+         var reconciled = 0;
+ 
+-        foreach (var transfer in stale)
++        foreach (var transfer in staleTransfers)
+         {
+             var decision = await antifraud.FindDecisionAsync(transfer.EndToEndId, ct);
+             try

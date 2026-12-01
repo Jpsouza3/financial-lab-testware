@@ -1,0 +1,24 @@
+{
+  "id": "syn-0091",
+  "seq": 91,
+  "seed": 5010,
+  "recipe": "multi-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-AWK-02",
+    "B-CPF-03"
+  ],
+  "changed_files": [
+    "financial-lab-account.Api/Workers/HoldExpirationWorker.cs",
+    "financial-lab-account.Business/Services/Cpf.cs"
+  ],
+  "changed_services": [
+    "account"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 2,
+  "lines_removed": 2,
+  "lines_changed": 4,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.728Z"
+}

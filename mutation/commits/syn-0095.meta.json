@@ -1,0 +1,22 @@
+{
+  "id": "syn-0095",
+  "seq": 95,
+  "seed": 5014,
+  "recipe": "single-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-TRF-02"
+  ],
+  "changed_files": [
+    "financial-lab-transfer.Business/Models/Transfer.cs"
+  ],
+  "changed_services": [
+    "transfer"
+  ],
+  "files_changed_count": 1,
+  "lines_added": 0,
+  "lines_removed": 2,
+  "lines_changed": 2,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.915Z"
+}

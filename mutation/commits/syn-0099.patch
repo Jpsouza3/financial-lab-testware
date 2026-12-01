@@ -1,0 +1,86 @@
+diff --git a/financial-lab-account.Business/Services/Cpf.cs b/financial-lab-account.Business/Services/Cpf.cs
+index 7759005..423cb05 100644
+--- a/financial-lab-account.Business/Services/Cpf.cs
++++ b/financial-lab-account.Business/Services/Cpf.cs
+@@ -2,6 +2,7 @@ namespace financial_lab_account.Business.Services;
+ 
+ public static class Cpf
+ {
++    /// <summary>Valida um CPF sem máscara.</summary>
+     public static bool IsValid(string? value)
+     {
+         if (value is not { Length: 11 } || !value.All(char.IsAsciiDigit) || value.Distinct().Count() == 1)
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..88f91e1 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -64,9 +64,9 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+ 
+     private static int ParseInt(string? value, int fallback, int min, int max, string error)
+     {
+-        if (value is null)
+-            return fallback;
+-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
++        return value is null
++            ? fallback
++            : int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
+                parsed >= min && parsed <= max
+             ? parsed
+             : throw new DomainException(error);
+diff --git a/financial-lab-antifraud.Api/Rules/RuleValidator.cs b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+index cb94ced..e514dac 100644
+--- a/financial-lab-antifraud.Api/Rules/RuleValidator.cs
++++ b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+@@ -15,12 +15,12 @@ public static class RuleValidator
+             foreach (var (key, messages) in Validate(rules[i], $"rules[{i}]"))
+                 errors[key] = messages;
+ 
+-        var duplicated = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
++        var repeatedIds = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
+             .Where(g => g.Count() > 1)
+             .Select(g => g.Key)
+             .ToList();
+-        if (duplicated.Count > 0)
+-            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", duplicated)}."];
++        if (repeatedIds.Count > 0)
++            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", repeatedIds)}."];
+ 
+         return errors;
+     }
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..e1617dd 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 
+@@ -50,11 +50,11 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+         CancellationToken ct)
+     {
+         var now = UtcClock.Now;
+-        var stale = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
++        var staleTransfers = await repository.ListByStatusCreatedBeforeAsync(TransferStatus.Screening, now - staleAfter, take,
+             ct);
+         var reconciled = 0;
+ 
+-        foreach (var transfer in stale)
++        foreach (var transfer in staleTransfers)
+         {
+             var decision = await antifraud.FindDecisionAsync(transfer.EndToEndId, ct);
+             try
+@@ -124,6 +124,9 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+                 transfer.RejectRefund(reason);
+         }, ct);
+ 
++    private static bool IsFinal(Transfer transfer)
++        => transfer.Status is TransferStatus.Completed or TransferStatus.Failed or TransferStatus.Refunded;
++
+     private async Task<Transfer?> HandleAsync(Guid accountId, string endToEndId,
+         Func<Transfer, TransferLeg, Task> apply, CancellationToken ct)
+     {

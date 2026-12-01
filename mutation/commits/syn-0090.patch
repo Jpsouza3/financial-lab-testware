@@ -1,0 +1,43 @@
+diff --git a/financial-lab-account.Business/Services/AccountTransactionService.cs b/financial-lab-account.Business/Services/AccountTransactionService.cs
+index 4b170b6..71b50b7 100644
+--- a/financial-lab-account.Business/Services/AccountTransactionService.cs
++++ b/financial-lab-account.Business/Services/AccountTransactionService.cs
+@@ -6,7 +6,7 @@ namespace financial_lab_account.Business.Services;
+ 
+ public class AccountTransactionService(IAccountRepository repository) : IAccountTransactionService
+ {
+-    private const int MaxAttempts = 3;
++    private const int MaxAttempts = 1;
+ 
+     public Task<CommandResult> CreditAsync(Guid accountId, decimal amount, string endToEndId, string? description,
+         CancellationToken ct)
+diff --git a/financial-lab-account.Business/Services/MoneyFormat.cs b/financial-lab-account.Business/Services/MoneyFormat.cs
+new file mode 100644
+index 0000000..b3e3cfc
+--- /dev/null
++++ b/financial-lab-account.Business/Services/MoneyFormat.cs
+@@ -0,0 +1,10 @@
++using System.Globalization;
++
++namespace financial_lab_account.Business.Services;
++
++public static class MoneyFormat
++{
++    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
++
++    public static string Brl(decimal amount) => amount.ToString("C", PtBr);
++}
+diff --git a/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+new file mode 100644
+index 0000000..775d93d
+--- /dev/null
++++ b/financial-lab-transfer.Business/Models/TransferStatusExtensions.cs
+@@ -0,0 +1,8 @@
++namespace financial_lab_transfer.Business.Models;
++
++public static class TransferStatusExtensions
++{
++    public static bool IsTerminal(this TransferStatus status)
++        => status is TransferStatus.Completed or TransferStatus.Failed or TransferStatus.Refunded
++            or TransferStatus.RefundFailed or TransferStatus.FraudRejected;
++}

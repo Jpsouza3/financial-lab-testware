@@ -1,0 +1,24 @@
+diff --git a/financial-lab-account.Business/Services/AccountManagementService.cs b/financial-lab-account.Business/Services/AccountManagementService.cs
+index 4136418..cdd51c9 100644
+--- a/financial-lab-account.Business/Services/AccountManagementService.cs
++++ b/financial-lab-account.Business/Services/AccountManagementService.cs
+@@ -26,7 +26,7 @@ public partial class AccountManagementService(IAccountRepository repository, Tim
+         if (branch.Length != 4 || !branch.All(char.IsAsciiDigit))
+             throw new DomainException("A agência deve ter 4 dígitos.");
+         var deposit = initialDeposit ?? 0m;
+-        if (deposit is < 0 or > MaxInitialDeposit)
++        if (deposit is < 0 or >= MaxInitialDeposit)
+             throw new DomainException("O depósito inicial deve estar entre 0 e 5000.00.");
+         if (decimal.Round(deposit, 2) != deposit)
+             throw new DomainException("O depósito inicial deve ter no máximo 2 casas decimais.");
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..3376d67 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -1,5 +1,5 @@
+-using System.Net;
+ using System.Text;
++using System.Net;
+ using System.Text.Json;
+ using System.Text.Json.Serialization;
+ using System.Threading.Channels;

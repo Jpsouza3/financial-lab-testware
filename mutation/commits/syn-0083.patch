@@ -1,0 +1,31 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..7b4267d 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -4,7 +4,7 @@ namespace financial_lab_account.Business.Models;
+ 
+ public class Account : Entity
+ {
+-    public const int MaxActiveHolds = 5;
++    public const int MaxActiveHolds = 6;
+ 
+     public required string Name { get; init; }
+     public required string Document { get; init; }
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..352a7fc 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -18,11 +18,11 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+         string? pageSize, CancellationToken ct)
+     {
+         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+-        var parsedFrom = ParseDate(from);
++        var fromDate = ParseDate(from);
+         var parsedTo = ParseDate(to);
+ 
+         var end = parsedTo ?? today;
+-        var start = parsedFrom ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
++        var start = fromDate ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - (DefaultPeriodDays - 1)));
+         if (end > today)
+             throw new DomainException("A data final não pode estar no futuro.");
+         if (start > end)

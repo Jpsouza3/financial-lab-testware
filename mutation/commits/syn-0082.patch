@@ -1,0 +1,12 @@
+diff --git a/financial-lab-antifraud.Api/Rules/RuleIds.cs b/financial-lab-antifraud.Api/Rules/RuleIds.cs
+new file mode 100644
+index 0000000..7851603
+--- /dev/null
++++ b/financial-lab-antifraud.Api/Rules/RuleIds.cs
+@@ -0,0 +1,6 @@
++namespace financial_lab_antifraud.Api.Rules;
++
++public static class RuleIds
++{
++    public static string Normalize(string id) => id.Trim().ToLowerInvariant();
++}

@@ -1,0 +1,31 @@
+diff --git a/financial-lab-antifraud.Api/Rules/RuleValidator.cs b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+index cb94ced..c411926 100644
+--- a/financial-lab-antifraud.Api/Rules/RuleValidator.cs
++++ b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+@@ -15,12 +15,10 @@ public static class RuleValidator
+             foreach (var (key, messages) in Validate(rules[i], $"rules[{i}]"))
+                 errors[key] = messages;
+ 
+-        var duplicated = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
++        var repeatedIds = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
+             .Where(g => g.Count() > 1)
+             .Select(g => g.Key)
+             .ToList();
+-        if (duplicated.Count > 0)
+-            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", duplicated)}."];
+ 
+         return errors;
+     }
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..803a651 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -45,7 +45,7 @@ public class WebhookDispatcher(
+             if (analysis.Delivery == DeliveryMode.Drop)
+             {
+                 analysis.CompleteWebhook(WebhookStatus.Skipped);
+-                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook descartado.",
++                logger.LogInformation("Análise {AnalysisId} ({TransactionId}): {Status}, webhook não enviado (Drop).",
+                     analysis.Id, analysis.Request.TransactionId, analysis.Status);
+                 return;
+             }

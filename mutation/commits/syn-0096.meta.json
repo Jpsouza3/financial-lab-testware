@@ -1,0 +1,25 @@
+{
+  "id": "syn-0096",
+  "seq": 96,
+  "seed": 5015,
+  "recipe": "single-break",
+  "commit_kind": "breaking",
+  "catalog_ids": [
+    "B-RVL-02",
+    "N-05d",
+    "N-01f"
+  ],
+  "changed_files": [
+    "financial-lab-antifraud.Api/Rules/RuleValidator.cs",
+    "financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs"
+  ],
+  "changed_services": [
+    "antifraud"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 2,
+  "lines_removed": 4,
+  "lines_changed": 6,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.960Z"
+}

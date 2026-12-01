@@ -1,0 +1,27 @@
+{
+  "id": "syn-0090",
+  "seq": 90,
+  "seed": 5009,
+  "recipe": "feature",
+  "commit_kind": "mixed",
+  "catalog_ids": [
+    "B-TXN-01",
+    "D-04b",
+    "D-04a"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/AccountTransactionService.cs",
+    "financial-lab-account.Business/Services/MoneyFormat.cs",
+    "financial-lab-transfer.Business/Models/TransferStatusExtensions.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer"
+  ],
+  "files_changed_count": 3,
+  "lines_added": 19,
+  "lines_removed": 1,
+  "lines_changed": 20,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.682Z"
+}

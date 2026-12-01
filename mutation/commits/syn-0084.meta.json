@@ -1,0 +1,25 @@
+{
+  "id": "syn-0084",
+  "seq": 84,
+  "seed": 5003,
+  "recipe": "feature",
+  "commit_kind": "additive",
+  "catalog_ids": [
+    "D-02a",
+    "D-04b"
+  ],
+  "changed_files": [
+    "financial-lab-account.Api/Endpoints/HoldEndpoints.cs",
+    "financial-lab-transfer.Business/Models/TransferStatusExtensions.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer"
+  ],
+  "files_changed_count": 2,
+  "lines_added": 11,
+  "lines_removed": 0,
+  "lines_changed": 11,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.400Z"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "syn-0098",
+  "seq": 98,
+  "seed": 5017,
+  "recipe": "neutral-refactor",
+  "commit_kind": "neutral",
+  "catalog_ids": [
+    "N-02c",
+    "N-04b",
+    "N-03b",
+    "N-05d",
+    "N-03a",
+    "N-04c"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/BalanceHoldService.cs",
+    "financial-lab-antifraud.Api/Models/FraudRule.cs",
+    "financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs",
+    "financial-lab-transfer.Business/Services/TransferService.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer",
+    "antifraud"
+  ],
+  "files_changed_count": 4,
+  "lines_added": 9,
+  "lines_removed": 4,
+  "lines_changed": 13,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:34.048Z"
+}

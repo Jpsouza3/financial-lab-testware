@@ -1,0 +1,69 @@
+diff --git a/financial-lab-account.Business/Models/Account.cs b/financial-lab-account.Business/Models/Account.cs
+index 1c9dd3f..41e43b6 100644
+--- a/financial-lab-account.Business/Models/Account.cs
++++ b/financial-lab-account.Business/Models/Account.cs
+@@ -33,6 +33,7 @@ public class Account : Entity
+         return new LedgerEntry(Id, EntryType.Credit, amount, Balance, endToEndId, description);
+     }
+ 
++    /// <summary>Debita a conta respeitando o saldo disponível.</summary>
+     public LedgerEntry Debit(decimal amount, string endToEndId, string? description = null)
+     {
+         ValidateMovement(amount, endToEndId, description);
+diff --git a/financial-lab-account.Business/Services/BalanceHoldService.cs b/financial-lab-account.Business/Services/BalanceHoldService.cs
+index df78a2e..74483f4 100644
+--- a/financial-lab-account.Business/Services/BalanceHoldService.cs
++++ b/financial-lab-account.Business/Services/BalanceHoldService.cs
+@@ -1,7 +1,7 @@
+-using System.Text.RegularExpressions;
+ using financial_lab_account.Business.Exceptions;
+ using financial_lab_account.Business.Interfaces;
+ using financial_lab_account.Business.Models;
++using System.Text.RegularExpressions;
+ 
+ namespace financial_lab_account.Business.Services;
+ 
+diff --git a/financial-lab-antifraud.Api/Models/FraudRule.cs b/financial-lab-antifraud.Api/Models/FraudRule.cs
+index 17f4bb6..c7622bb 100644
+--- a/financial-lab-antifraud.Api/Models/FraudRule.cs
++++ b/financial-lab-antifraud.Api/Models/FraudRule.cs
+@@ -32,6 +32,7 @@ public class FraudRule
+     public DeliveryMode Delivery { get; set; } = DeliveryMode.Normal;
+     public int SubmitFailures { get; set; }
+ 
++    /// <summary>Verdadeiro quando todas as condições informadas casam com a análise.</summary>
+     public bool Matches(AnalysisRequest request)
+         => Enabled
+            && (MinAmount is null || request.Amount >= MinAmount)
+diff --git a/financial-lab-antifraud.Api/Rules/RuleValidator.cs b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+index cb94ced..e514dac 100644
+--- a/financial-lab-antifraud.Api/Rules/RuleValidator.cs
++++ b/financial-lab-antifraud.Api/Rules/RuleValidator.cs
+@@ -15,12 +15,12 @@ public static class RuleValidator
+             foreach (var (key, messages) in Validate(rules[i], $"rules[{i}]"))
+                 errors[key] = messages;
+ 
+-        var duplicated = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
++        var repeatedIds = rules.GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase)
+             .Where(g => g.Count() > 1)
+             .Select(g => g.Key)
+             .ToList();
+-        if (duplicated.Count > 0)
+-            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", duplicated)}."];
++        if (repeatedIds.Count > 0)
++            errors["rules"] = [$"Ids de regra repetidos: {string.Join(", ", repeatedIds)}."];
+ 
+         return errors;
+     }
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..a2d6bca 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -10,6 +10,7 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+     public const string RejectedByAntifraudReason = "Recusada pelo antifraude.";
+     public const string ScreeningTimeoutReason = "O antifraude não respondeu a tempo.";
+ 
++    /// <summary>Cria as transferências e pede a análise antifraude de cada uma.</summary>
+     public async Task<IReadOnlyList<Transfer>> CreateAsync(IReadOnlyList<TransferRequest> requests,
+         CancellationToken ct)
+     {

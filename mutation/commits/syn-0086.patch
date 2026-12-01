@@ -1,0 +1,55 @@
+diff --git a/financial-lab-account.Api/financial-lab-account.Api.http b/financial-lab-account.Api/financial-lab-account.Api.http
+index 697079f..7d7cfab 100644
+--- a/financial-lab-account.Api/financial-lab-account.Api.http
++++ b/financial-lab-account.Api/financial-lab-account.Api.http
+@@ -3,3 +3,7 @@
+ ### Saldo de uma conta de teste
+ GET {{financial_lab_account.Api_HostAddress}}/accounts/11111111-1111-1111-1111-111111111111/balance
+ Accept: application/json
++
++### Extrato de uma conta de teste
++GET {{financial_lab_account.Api_HostAddress}}/accounts/11111111-1111-1111-1111-111111111111/statement
++Accept: application/json
+diff --git a/financial-lab-account.Business/Services/BalanceHoldService.cs b/financial-lab-account.Business/Services/BalanceHoldService.cs
+index df78a2e..464478b 100644
+--- a/financial-lab-account.Business/Services/BalanceHoldService.cs
++++ b/financial-lab-account.Business/Services/BalanceHoldService.cs
+@@ -106,7 +106,7 @@ public partial class BalanceHoldService(IAccountRepository repository, TimeProvi
+     public async Task<int> ExpireDueAsync(int batchSize, CancellationToken ct)
+     {
+         var now = clock.GetUtcNow().UtcDateTime;
+-        var expired = 0;
++        var expiredCount = 0;
+ 
+         foreach (var holdId in await repository.ListExpiredHoldIdsAsync(now, batchSize, ct))
+         {
+@@ -119,14 +119,14 @@ public partial class BalanceHoldService(IAccountRepository repository, TimeProvi
+             try
+             {
+                 await repository.SaveChangesAsync(ct);
+-                expired++;
++                expiredCount++;
+             }
+             catch (ConcurrencyConflictException)
+             {
+             }
+         }
+ 
+-        return expired;
++        return expiredCount;
+     }
+ 
+     private static NotFoundException HoldNotFound() => new("Bloqueio não encontrado.");
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..d6e132b 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -71,8 +71,6 @@ public class TransferService(ITransferRepository repository, IAccountGateway acc
+                         reconciled++;
+                         break;
+                     case ScreeningOutcome.NotFound:
+-                        await antifraud.RequestAnalysisAsync(transfer, ct);
+-                        await repository.SaveChangesAsync(ct);
+                         break;
+                 }
+             }

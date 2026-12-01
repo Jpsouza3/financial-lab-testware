@@ -1,0 +1,28 @@
+{
+  "id": "syn-0081",
+  "seq": 81,
+  "seed": 5000,
+  "recipe": "neutral-refactor",
+  "commit_kind": "neutral",
+  "catalog_ids": [
+    "N-07a",
+    "N-02a",
+    "N-01b",
+    "N-03a"
+  ],
+  "changed_files": [
+    "financial-lab-account.Business/Services/BalanceHoldService.cs",
+    "financial-lab-account.Business/Services/StatementService.cs",
+    "financial-lab-transfer.Api/Webhooks/WebhookSignature.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer"
+  ],
+  "files_changed_count": 3,
+  "lines_added": 11,
+  "lines_removed": 9,
+  "lines_changed": 20,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.261Z"
+}

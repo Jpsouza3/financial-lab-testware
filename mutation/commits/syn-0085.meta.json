@@ -1,0 +1,31 @@
+{
+  "id": "syn-0085",
+  "seq": 85,
+  "seed": 5004,
+  "recipe": "neutral-refactor",
+  "commit_kind": "neutral",
+  "catalog_ids": [
+    "N-01b",
+    "N-01a",
+    "N-05a",
+    "N-03d",
+    "N-04b"
+  ],
+  "changed_files": [
+    "financial-lab-account.Api/Workers/HoldExpirationWorker.cs",
+    "financial-lab-account.Business/Models/Account.cs",
+    "financial-lab-account.Business/Services/BalanceHoldService.cs",
+    "financial-lab-account.Business/Services/StatementService.cs",
+    "financial-lab-transfer.Business/Services/TransferService.cs"
+  ],
+  "changed_services": [
+    "account",
+    "transfer"
+  ],
+  "files_changed_count": 5,
+  "lines_added": 16,
+  "lines_removed": 8,
+  "lines_changed": 24,
+  "base_sha": "bf20772106e19f1a64edc272aed89b20ad04d0ec",
+  "generated_at": "2026-12-01T01:35:33.450Z"
+}

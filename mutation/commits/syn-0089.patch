@@ -1,0 +1,76 @@
+diff --git a/financial-lab-account.Api/financial-lab-account.Api.http b/financial-lab-account.Api/financial-lab-account.Api.http
+index 697079f..7d7cfab 100644
+--- a/financial-lab-account.Api/financial-lab-account.Api.http
++++ b/financial-lab-account.Api/financial-lab-account.Api.http
+@@ -3,3 +3,7 @@
+ ### Saldo de uma conta de teste
+ GET {{financial_lab_account.Api_HostAddress}}/accounts/11111111-1111-1111-1111-111111111111/balance
+ Accept: application/json
++
++### Extrato de uma conta de teste
++GET {{financial_lab_account.Api_HostAddress}}/accounts/11111111-1111-1111-1111-111111111111/statement
++Accept: application/json
+diff --git a/financial-lab-account.Business/Services/AccountTransactionService.cs b/financial-lab-account.Business/Services/AccountTransactionService.cs
+index 4b170b6..66b706a 100644
+--- a/financial-lab-account.Business/Services/AccountTransactionService.cs
++++ b/financial-lab-account.Business/Services/AccountTransactionService.cs
+@@ -42,10 +42,10 @@ public class AccountTransactionService(IAccountRepository repository) : IAccount
+             }
+             catch (DuplicateEntryException)
+             {
+-                var winner = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
++                var existingCommand = await repository.GetProcessedCommandAsync(accountId, endToEndId, ct)
+                              ?? throw new InvalidOperationException(
+                                  $"Operação {endToEndId} da conta {accountId} não encontrada após violação de unicidade.");
+-                return await ToResultAsync(winner, type, amount, ct);
++                return await ToResultAsync(existingCommand, type, amount, ct);
+             }
+         }
+     }
+diff --git a/financial-lab-account.Business/Services/StatementService.cs b/financial-lab-account.Business/Services/StatementService.cs
+index b680386..88f91e1 100644
+--- a/financial-lab-account.Business/Services/StatementService.cs
++++ b/financial-lab-account.Business/Services/StatementService.cs
+@@ -64,9 +64,9 @@ public class StatementService(IAccountRepository repository, TimeProvider clock)
+ 
+     private static int ParseInt(string? value, int fallback, int min, int max, string error)
+     {
+-        if (value is null)
+-            return fallback;
+-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
++        return value is null
++            ? fallback
++            : int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
+                parsed >= min && parsed <= max
+             ? parsed
+             : throw new DomainException(error);
+diff --git a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+index 9136d23..1e92e14 100644
+--- a/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
++++ b/financial-lab-antifraud.Api/Webhooks/WebhookDispatcher.cs
+@@ -60,10 +60,10 @@ public class WebhookDispatcher(
+ 
+             if (analysis.Delivery == DeliveryMode.Flip)
+             {
+-                var flipped = analysis.Status == AnalysisStatus.Approved
++                var reversed = analysis.Status == AnalysisStatus.Approved
+                     ? AnalysisStatus.Rejected
+                     : AnalysisStatus.Approved;
+-                await DeliverAsync(analysis, analysis.ToPayload(flipped, "Decisão revista."), Guid.NewGuid(), false,
++                await DeliverAsync(analysis, analysis.ToPayload(reversed, "Decisão revista."), Guid.NewGuid(), false,
+                     ct);
+             }
+ 
+diff --git a/financial-lab-transfer.Business/Services/TransferService.cs b/financial-lab-transfer.Business/Services/TransferService.cs
+index 75884c6..282f856 100644
+--- a/financial-lab-transfer.Business/Services/TransferService.cs
++++ b/financial-lab-transfer.Business/Services/TransferService.cs
+@@ -1,6 +1,6 @@
+-using financial_lab_transfer.Business.Exceptions;
+-using financial_lab_transfer.Business.Interfaces;
+ using financial_lab_transfer.Business.Models;
++using financial_lab_transfer.Business.Interfaces;
++using financial_lab_transfer.Business.Exceptions;
+ 
+ namespace financial_lab_transfer.Business.Services;
+ 

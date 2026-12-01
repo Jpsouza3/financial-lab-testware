@@ -1,0 +1,25 @@
+diff --git a/financial-lab-account.Api/Workers/HoldExpirationWorker.cs b/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
+index 61187a8..54997f7 100644
+--- a/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
++++ b/financial-lab-account.Api/Workers/HoldExpirationWorker.cs
+@@ -5,7 +5,7 @@ namespace financial_lab_account.Api.Workers;
+ public class HoldExpirationWorker(IServiceScopeFactory scopes, ILogger<HoldExpirationWorker> logger)
+     : BackgroundService
+ {
+-    private const int BatchSize = 100;
++    private const int BatchSize = 1;
+     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
+ 
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+diff --git a/financial-lab-account.Business/Services/Cpf.cs b/financial-lab-account.Business/Services/Cpf.cs
+index 7759005..6ed57ca 100644
+--- a/financial-lab-account.Business/Services/Cpf.cs
++++ b/financial-lab-account.Business/Services/Cpf.cs
+@@ -18,6 +18,6 @@ public static class Cpf
+             sum += digits[i] * (length + 1 - i);
+ 
+         var rest = sum * 10 % 11;
+-        return rest == 10 ? 0 : rest;
++        return rest;
+     }
+ }
